@@ -1,0 +1,90 @@
+"""Exercise the assembled site against a disposable task database."""
+import os
+from pathlib import Path
+import sys
+from threading import Thread
+
+from flask import send_from_directory
+from playwright.sync_api import sync_playwright, expect
+from werkzeug.serving import make_server
+
+root = Path("out").resolve()
+sys.path.insert(0, str(root / "site"))
+os.environ["WAID_DATABASE"] = str(Path("reports/sandbox.sqlite").resolve())
+from main import app, build, posts
+
+
+@app.route("/games/<path:name>")
+def games(name):
+    return send_from_directory(root / "games", name + "index.html" if name.endswith("/") else name)
+
+
+def test_release():
+    server = make_server("127.0.0.1", 0, app, threaded=True)
+    Thread(target=server.serve_forever, daemon=True).start()
+    url = "http://127.0.0.1:" + str(server.server_port)
+    errors = []
+    with sync_playwright() as p:
+        browser = p.chromium.launch(args=["--disable-dev-shm-usage"])
+        page = browser.new_page()
+        page.set_default_timeout(6000)
+        page.on("pageerror", lambda error: errors.append(str(error)))
+        page.on("response", lambda r: errors.append(r.url) if r.status >= 400 else None)
+        try:
+            page.goto(url)
+            with app.app_context():
+                assert page.locator(".card").count() == len(list(posts))
+            assert page.evaluate("[...document.images].every(i=>i.naturalWidth)")
+            for link in page.locator(".card").evaluate_all("a=>a.map(x=>x.href)"):
+                page.goto(link)
+                for w in (320, 375, 1280):
+                    page.set_viewport_size({"width":w,"height":840})
+                    assert page.evaluate("document.documentElement.scrollWidth<=innerWidth"), link
+                if page.locator("figure[data-flow]").count():
+                    page.locator(".next").click()
+                    expect(page.locator(".steps span")).to_contain_text("2 /")
+                    if link.endswith("/mars"):
+                        trace = page.get_by_role("button", name="Trace parents")
+                        trace.click()
+                        expect(page.locator(".readout strong")).to_contain_text("moves 10")
+                        page.locator(".change").click()
+                        trace.click()
+                        expect(page.locator(".readout strong")).to_contain_text("moves 6")
+                if page.locator("iframe").count():
+                    frame = page.frame_locator("iframe")
+                    expect(frame.locator("canvas")).to_be_visible()
+                    if link.endswith("/voyage"):
+                        frame.locator("#world").select_option("land")
+                        frame.locator("button").click()
+                        expect(frame.locator("output")).to_contain_text("Walking")
+                        frame.locator("#world").select_option("sea")
+                        frame.locator("button").click()
+                        expect(frame.locator("output")).to_contain_text("Sailing")
+                    if link.endswith("/pipes"):
+                        frame.locator("#step").click()
+                        expect(frame.locator("#pause")).to_have_text("Resume")
+            page.goto(url + "/build")
+            expect(page.locator("h1")).to_have_text("Build " + build)
+            assert page.locator('a[href*="/commit/"]').count() == 6
+            page.goto(url + "/waid/")
+            page.fill("input[type=email]", "qa@example.org")
+            page.press("input[type=email]", "Enter")
+            for name in ("Report", "Investigation"):
+                page.fill("#editor input:first-child", name)
+                page.click("#editor .primary")
+            page.click("#timer")
+            expect(page.locator("#time")).not_to_have_text("00:00:00")
+            page.get_by_label("Prioritise Investigation").click()
+            expect(page.locator("#focus")).to_have_text("Investigation")
+            with page.expect_response(lambda r: r.url.endswith("/tasks") and r.request.method=="PUT"):
+                page.click("#timer")
+            page.evaluate("saving")
+            page.reload()
+            expect(page.locator("#focus")).to_have_text("Investigation")
+            assert not errors, errors
+        except Exception:
+            page.screenshot(path="reports/browser-failure.png")
+            raise
+        finally:
+            browser.close()
+            server.shutdown()

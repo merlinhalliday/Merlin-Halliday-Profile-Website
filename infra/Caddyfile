@@ -1,0 +1,16 @@
+merlindigital.net, www.merlindigital.net, http://merlindigital.net, http://www.merlindigital.net {
+	@insecure {
+		protocol http
+		not header X-Forwarded-Proto https
+	}
+	redir @insecure https://{host}{uri} 308
+	encode gzip
+	header X-Content-Type-Options nosniff
+	handle_path /games/* {
+		root * /srv/profile/current/games
+		file_server
+	}
+	handle {
+		reverse_proxy 127.0.0.1:8100
+	}
+}

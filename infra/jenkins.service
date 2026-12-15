@@ -1,0 +1,12 @@
+[Unit]
+Description=Private Jenkins
+After=network.target
+[Service]
+User=jenkins
+Environment=JENKINS_HOME=/var/lib/jenkins
+ExecStart=/usr/bin/java -Xmx768m -jar /opt/jenkins/jenkins.war --httpListenAddress=127.0.0.1 --httpPort=8080
+Restart=on-failure
+NoNewPrivileges=true
+PrivateTmp=true
+[Install]
+WantedBy=multi-user.target

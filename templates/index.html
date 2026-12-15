@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% block main %}
+<section class="hero">
+  <div class="wrap">
+    <div class="label">DevOps &nbsp;/&nbsp; Python &nbsp;/&nbsp; Game development</div>
+    <h1>Merlin Halliday<span>.</span></h1>
+    <p>I’m a systems analyst who builds deployment pipelines and data tools. After hours, I make games. My first one taught me how to find the shortest path between a monster and myself.</p>
+    <div class="actions"><a class="button" href="/cv">View my CV <span>→</span></a><a class="secondary" href="https://github.com/merlinhalliday">GitHub ↗</a></div>
+  </div>
+</section>
+{% for section, heading in [('projects', 'Selected projects'), ('games', 'Games & experiments'), ('interests', 'In the water')] %}
+<section class="wrap collection" id="{{ section }}">
+  <h2>{{ heading }}</h2>
+  <div class="grid">
+  {% for post in articles if post.meta.get('section', 'projects') == section %}
+    <a class="card" href="/projects/{{ post.path }}">
+      <img src="/static/{{ post.cover }}.{{ post.format|default('webp') }}?v={{ build }}" alt="" width="120" height="54">
+      <div class="copy">
+        <div class="label">{{ post.category }}</div>
+        <h3>{{ post.title }}</h3>
+        <p>{{ post.summary }}</p>
+      </div>
+    </a>
+  {% endfor %}
+  </div>
+</section>
+{% endfor %}
+{% endblock %}

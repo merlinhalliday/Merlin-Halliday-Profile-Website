@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% block title %}{{ post.title }} · Merlin Halliday{% endblock %}
+{% block description %}{{ post.summary }}{% endblock %}
+{% block main %}
+<article>
+  {% set section = post.meta.get('section', 'projects') %}
+  <a class="back" href="/#{{ section }}">← {{ section|capitalize }}</a>
+  <div class="label">{{ post.category }}</div>
+  <h1>{{ post.title }}</h1>
+  {% if post.app %}<a class="button" href="{{ post.app }}">Open WAID ↗</a>{% endif %}
+  {% if post.play %}
+    <p>{{ post.controls }}</p>
+    <iframe class="{{ post.play }}" src="/games/{{ post.play }}/?v={{ build }}" title="{{ post.title }}" allowfullscreen></iframe>
+    <a href="/games/{{ post.play }}/?v={{ build }}">Open in its own tab ↗</a>
+  {% endif %}
+  {% if post.download %}
+    <a class="button" href="/games/{{ post.download }}.zip" download>Download game · ZIP ↓</a>
+  {% elif not post.play and not post.app %}
+    <img class="cover" src="/static/{{ post.cover }}.{{ post.format|default('webp') }}?v={{ build }}" alt="{{ post.alt }}">
+  {% endif %}
+  {{ post.html|safe }}
+  {% if 'data-flow=' in post.html %}
+    <script defer src="/static/flow.js?v={{ build }}"></script>
+  {% endif %}
+  <hr><a href="/#{{ section }}">← More {{ section }}</a> · <a href="/build">Source and release details</a>
+</article>
+{% endblock %}
