@@ -27,3 +27,8 @@ The [course](https://vuoksiswim.fi/event-information/) starts in Lake Saimaa. Af
 I do like the idea that somewhere in the planning of a long-distance swimming event somebody looked at a map and decided the sensible thing to do here was go for a walk.
 
 The lovely thing about finishing in a river is that, after several kilometres of doing all the work yourself, the scenery suddenly starts going past at a very satisfying rate. I’m quite prepared to give the Vuoksi some of the credit for that.
+
+<figure class="swim-post">
+  <iframe title="Sussex Underwater Hockey Club at Lake Saimaa, Finland" src="https://www.instagram.com/p/Db2rctnjHlz/embed/" loading="lazy" allowfullscreen></iframe>
+  <figcaption><a href="https://www.instagram.com/sussexunderwaterhockeyclub/p/Db2rctnjHlz/">View the club’s Lake Saimaa post on Instagram ↗</a></figcaption>
+</figure>
