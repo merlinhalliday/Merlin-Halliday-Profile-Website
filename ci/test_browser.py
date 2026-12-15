@@ -29,6 +29,7 @@ def test_release():
         page = browser.new_page()
         # Keep third-party availability independent of our release checks.
         page.route("https://www.instagram.com/**", lambda route: route.fulfill(body="Instagram"))
+        page.route("**/embeds/hever-2026", lambda route: route.fulfill(json={"url": None}))
         page.set_default_timeout(6000)
         page.on("pageerror", lambda error: errors.append(str(error)))
         page.on("response", lambda r: errors.append(r.url) if r.status >= 400 else None)
@@ -53,6 +54,9 @@ def test_release():
                         trace.click()
                         expect(page.locator(".readout strong")).to_contain_text("moves 6")
                 if link.endswith("/open-water-swimming"):
+                    expect(page.locator(".hever-result a")).to_have_attribute(
+                        "href", "https://www.strava.com/activities/20336679614")
+                    expect(page.locator(".hever-result iframe")).to_have_count(0)
                     expect(page.locator(".swim-post iframe")).to_have_attribute(
                         "src", "https://www.instagram.com/p/Db2rctnjHlz/embed/")
                 if page.locator("iframe[src^='/games/']").count():

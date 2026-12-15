@@ -18,6 +18,12 @@ That’s a wonderfully irritating number. In a pool I could spend quite a long t
 
 In [2026 I came third overall in 41:19](https://www.stuweb.co.uk/race/3KL/1706.html). I wore a wetsuit that year, which rather spoils any attempt to work out exactly how much faster I’d got as a swimmer. I’ll happily take the podium place though.
 
+<section class="hever-result" aria-label="Hever Castle race result">
+  <strong>Hever Castle · 26 September 2026</strong>
+  <p>2.5 km swim · 41:19 · 3rd overall</p>
+  <a href="https://www.strava.com/activities/20336679614">View my swim on Strava ↗</a>
+</section>
+
 ## The bit of the swim you do on foot
 
 In August 2026 I finished in the top ten in the [10 km Vuoksi Swim in Imatra, Finland](https://racetecresults.com/Results.aspx?CId=16587&RId=213).

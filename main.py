@@ -1,7 +1,10 @@
 import json
 import os
 import secrets
+from functools import lru_cache
 from pathlib import Path
+from time import monotonic
+from urllib.request import urlopen
 
 from flask import Flask, render_template
 from flask_flatpages import FlatPages
@@ -42,6 +45,24 @@ def home():
 @app.get("/projects/<slug>")
 def article(slug):
     return render_template("article.html", post=posts.get_or_404(slug))
+
+
+@lru_cache(maxsize=1)
+def hever_embed_url(ten_minute_window):
+    # Strava returns 403 when it won't display the activity to signed-out visitors.
+    url = "https://strava-embeds.com/activity/20336679614?style=standard"
+    try:
+        with urlopen(url, timeout=2) as response:
+            if response.status == 200 and response.url == url:
+                return url
+    except OSError:
+        pass
+    return None
+
+
+@app.get("/embeds/hever-2026")
+def hever_embed():
+    return {"url": hever_embed_url(int(monotonic() // 600))}
 
 
 @app.get("/cv")
