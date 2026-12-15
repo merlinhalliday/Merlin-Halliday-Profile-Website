@@ -82,6 +82,8 @@ iframe{width:100%;aspect-ratio:16/10;border:none;display:block;margin:16px auto}
 hr{border:0;border-top:1px solid var(--line);margin:42px 0}
 #games .grid{grid-template-columns:repeat(2,minmax(0,1fr))}
 article a.button + p{margin-top:28px}
+iframe.observatory{aspect-ratio:auto;height:980px;background:#101225}
+@media(max-width:660px){iframe.observatory{height:1260px}}
 iframe + a{display:block;margin-bottom:20px}
 article video{max-width:100%}
 iframe.voyage,iframe.pipes{aspect-ratio:auto;height:calc(min(90vw,740px) * .6 + 114px);background:#101225}

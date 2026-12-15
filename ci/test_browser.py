@@ -30,6 +30,7 @@ def test_release():
         # Keep third-party availability independent of our release checks.
         page.route("https://www.instagram.com/**", lambda route: route.fulfill(body="Instagram"))
         page.route("**/embeds/hever-2026", lambda route: route.fulfill(json={"url": None}))
+        page.route("**/observatory/", lambda route: route.fulfill(body="Candle Observatory"))
         page.set_default_timeout(6000)
         page.on("pageerror", lambda error: errors.append(str(error)))
         page.on("response", lambda r: errors.append(r.url) if r.status >= 400 else None)
@@ -59,6 +60,8 @@ def test_release():
                     expect(page.locator(".hever-result iframe")).to_have_count(0)
                     expect(page.locator(".swim-post iframe")).to_have_attribute(
                         "src", "https://www.instagram.com/p/Db2rctnjHlz/embed/")
+                if link.endswith("/runner"):
+                    expect(page.locator("iframe.observatory")).to_have_attribute("src", "/observatory/")
                 if page.locator("iframe[src^='/games/']").count():
                     frame = page.frame_locator("iframe[src^='/games/']")
                     expect(frame.locator("canvas")).to_be_visible()

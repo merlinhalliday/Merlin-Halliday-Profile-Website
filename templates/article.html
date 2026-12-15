@@ -15,7 +15,7 @@
   {% endif %}
   {% if post.download %}
     <a class="button" href="/games/{{ post.download }}.zip" download>Download game · ZIP ↓</a>
-  {% elif not post.play and not post.app %}
+  {% elif not post.play and not post.app and post.path != 'runner' %}
     <img class="cover" src="/static/{{ post.cover }}.{{ post.format|default('webp') }}?v={{ build }}" alt="{{ post.alt }}">
   {% endif %}
   {{ post.html|safe }}
