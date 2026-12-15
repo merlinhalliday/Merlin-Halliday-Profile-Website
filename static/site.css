@@ -73,6 +73,9 @@ article img{max-width:100%;display:block;margin:25px auto}
 pre{background:#15162a;border:1px solid var(--line);padding:18px;overflow:auto;font:15px/1.6 Consolas,monospace}
 code{color:#dad1ff}
 iframe{width:100%;aspect-ratio:16/10;border:none;display:block;margin:16px auto}
+.swim-post{max-width:540px;margin:32px auto;text-align:center}
+.swim-post iframe{height:calc(min(90vw,540px) + 210px);aspect-ratio:auto}
+.swim-post figcaption{font:14px/1.5 var(--mono);margin:0}
 hr{border:0;border-top:1px solid var(--line);margin:42px 0}
 #games .grid{grid-template-columns:repeat(2,minmax(0,1fr))}
 article a.button + p{margin-top:28px}
