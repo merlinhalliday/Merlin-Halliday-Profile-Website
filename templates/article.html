@@ -19,6 +19,9 @@
     <img class="cover" src="/static/{{ post.cover }}.{{ post.format|default('webp') }}?v={{ build }}" alt="{{ post.alt }}">
   {% endif %}
   {{ post.html|safe }}
+  {% if post.path == 'open-water-swimming' %}
+    <script src="/static/hever.js?v={{ build }}" defer></script>
+  {% endif %}
   {% if 'data-flow=' in post.html %}
     <script defer src="/static/flow.js?v={{ build }}"></script>
   {% endif %}
