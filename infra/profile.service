@@ -1,0 +1,14 @@
+[Unit]
+Description=Merlin Halliday profile
+After=network.target
+[Service]
+User=profile
+WorkingDirectory=/srv/profile/current/site
+ExecStart=/srv/profile/current/env/bin/gunicorn -w 2 -b 127.0.0.1:8100 main:app
+Restart=on-failure
+ProtectSystem=strict
+ProtectHome=true
+PrivateTmp=true
+NoNewPrivileges=true
+[Install]
+WantedBy=multi-user.target

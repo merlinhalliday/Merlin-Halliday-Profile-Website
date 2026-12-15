@@ -1,0 +1,4 @@
+[Path]
+PathChanged=/srv/profile/refresh
+[Install]
+WantedBy=multi-user.target

@@ -1,0 +1,27 @@
+name: Propose project updates
+on:
+  schedule:
+    - cron: '13,43 * * * *'
+  workflow_dispatch:
+permissions:
+  contents: write
+  pull-requests: write
+concurrency: project-versions
+jobs:
+  propose:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/create-github-app-token@v2
+        if: vars.PORTFOLIO_APP_ID != ''
+        id: bot
+        with:
+          app-id: ${{ vars.PORTFOLIO_APP_ID }}
+          private-key: ${{ secrets.PORTFOLIO_APP_KEY }}
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          token: ${{ steps.bot.outputs.token || github.token }}
+      - run: python ci/propose.py
+        env:
+          GH_TOKEN: ${{ steps.bot.outputs.token || github.token }}

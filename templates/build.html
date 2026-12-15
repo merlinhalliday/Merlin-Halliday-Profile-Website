@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% block title %}Build {{ build }} · Merlin Halliday{% endblock %}
+{% block main %}
+<article>
+<a class="back" href="/">← Home</a>
+<div class="label">Jenkins / Release manifest</div>
+<h1>Build {{ build }}</h1>
+{% if release.projects %}
+<p>Packaged {{ release.created }}. Each link opens the exact revision included in this release.</p>
+<table>
+<tr><th>Project</th><th>Commit</th></tr>
+{% for item in [release.site] + release.projects.values()|list %}
+<tr><td>{{ item.repository.split('/')[-1] }}</td><td><a href="https://github.com/{{ item.repository }}/commit/{{ item.commit }}"><code>{{ item.commit[:10] }}</code></a></td></tr>
+{% endfor %}
+</table>
+<p>Python {{ release.python }} · Flask {{ release.flask }} · Phaser 3.90.0</p>
+{% else %}<p>Local development preview.</p>{% endif %}
+<a href="/projects/jenkins">How I deploy the site →</a>
+</article>
+{% endblock %}

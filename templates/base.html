@@ -1,0 +1,20 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}Merlin Halliday · Systems analyst & game developer{% endblock %}</title>
+  <meta name="description" content="{% block description %}Merlin Halliday’s work in DevOps, Python and build automation, with playable games and project notes.{% endblock %}">
+  <link rel="stylesheet" href="/static/site.css?v={{ build }}">
+  <link rel="icon" href="/static/terminal.svg">
+</head>
+<body>
+<header><nav class="wrap">
+  <a class="brand" href="/"><b aria-hidden="true">&gt;</b> Merlin Halliday</a>
+  <a href="/#projects">Projects</a><a href="/#games">Games</a>
+  <a href="/#interests">Interests</a><a href="/cv">CV</a>
+  <a class="contact" href="mailto:merlinehalliday@gmail.com">Contact ↗</a>
+</nav></header>
+<main>{% block main %}{% endblock %}</main>
+<footer class="wrap"><a href="/build">Build {{ build }}</a><a href="https://github.com/merlinhalliday">GitHub ↗</a><a href="https://linkedin.com/in/merlinhalliday">LinkedIn ↗</a><a href="mailto:merlinehalliday@gmail.com">Email ↗</a></footer>
+</body></html>

@@ -1,36 +1,64 @@
-from flask import Flask, render_template, url_for
+import json
+import os
+import secrets
+from pathlib import Path
+
+from flask import Flask, render_template
 from flask_flatpages import FlatPages
 
+from waid import waid
+
 app = Flask(__name__)
-app.config['FLATPAGES_EXTENSION'] = '.md'
-app.config['FLATPAGES_ROOT'] = 'content'
-flatpages = FlatPages(app)
+app.register_blueprint(waid)
+app.config.update(
+    SECRET_KEY=os.environ.get("WAID_SESSION_KEY") or secrets.token_hex(32),
+    SESSION_COOKIE_NAME="waid",
+    SESSION_COOKIE_PATH="/waid",
+    SESSION_COOKIE_SECURE=bool(os.environ.get("WAID_SESSION_KEY")),
+    SESSION_COOKIE_SAMESITE="Lax",
+    MAX_CONTENT_LENGTH=256 * 1024,
+    FLATPAGES_ROOT="posts",
+    FLATPAGES_EXTENSION=".md",
+    FLATPAGES_MARKDOWN_EXTENSIONS=["fenced_code", "tables"],
+)
+posts = FlatPages(app)
+release = Path(app.root_path, "release.json")
+metadata = json.loads(release.read_text()) if release.exists() else {
+    "build": "local", "projects": {}, "revision": "local"
+}
+build = metadata["build"]
 
 
-@app.route('/')
-def home_page():
-    return render_template("home.html")
+app.jinja_env.globals["build"] = build
 
 
-@app.route('/about')
-def about_page():
-    about_articles = flatpages.get_or_404('about')
-    return render_template("about.html", articles=about_articles)
+@app.get("/")
+@app.get("/projects")
+def home():
+    articles = sorted(posts, key=lambda post: post["order"])
+    return render_template("index.html", articles=articles)
 
 
-@app.route('/cv')
-def cv_page():
+@app.get("/projects/<slug>")
+def article(slug):
+    return render_template("article.html", post=posts.get_or_404(slug))
+
+
+@app.get("/cv")
+@app.get("/about")
+def cv():
     return render_template("cv.html")
 
 
-@app.route('/projects')
-def projects_page():
-    return render_template("projects.html")
-
-@app.route('/test')
-def test_page():
-    page = flatpages.get_or_404('test')
-    return render_template("page.html", page=page)
+@app.get("/health")
+def health():
+    return {"build": build, "revision": metadata["revision"]}
 
 
-app.run(host='0.0.0.0', port=81)
+@app.get("/build")
+def build_info():
+    return render_template("build.html", release=metadata)
+
+
+if __name__ == "__main__":
+    app.run()

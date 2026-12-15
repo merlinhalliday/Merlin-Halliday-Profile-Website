@@ -1,5 +1,6 @@
 # Byte-compiled / optimized / DLL files
 __pycache__/
+*.sqlite
 *.py[cod]
 *$py.class
 
@@ -165,7 +166,28 @@ cython_debug/
 .replit
 replit.nix
 poetry.lock
-requirements.txt
 .breakpoints
 pyproject.toml
+
+# Private inputs and generated releases
+/templates/cv.html
+/static/*.pdf
+/static/lift.jpg
+/static/freedive.webp
+/static/hever.webp
+/static/hockey.webp
+/waid/
+/work/
+/out/
+/reports/
+/release.json
+/deploy.ps1
+*.age
+*.sqlite*
+*.pem
+/release.tar.gz
+/release.sha256
+/wheelhouse/
+/runtime/
+/.tools/
 

@@ -1,0 +1,16 @@
+[Unit]
+After=jenkins.service network-online.target
+[Service]
+User=buildagent
+WorkingDirectory=/var/lib/buildagent
+ExecStart=/usr/bin/java -Xmx512m -jar /opt/jenkins/agent.jar -url http://127.0.0.1:8080/ -secret @/var/lib/buildagent/agent.secret -name vps -webSocket -workDir /var/lib/buildagent
+Restart=always
+RestartSec=10
+NoNewPrivileges=true
+ProtectHome=true
+PrivateTmp=true
+ProtectSystem=strict
+ReadWritePaths=/var/lib/buildagent /srv/profile
+InaccessiblePaths=/var/lib/jenkins /var/lib/waid /etc/waid.env
+[Install]
+WantedBy=multi-user.target

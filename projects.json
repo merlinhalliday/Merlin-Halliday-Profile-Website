@@ -1,0 +1,22 @@
+{
+  "pipes": {
+    "repository": "merlinhalliday/Pipes",
+    "commit": "2ec7f65ec6ba29e2ba0f9b1b69f48075c695adab"
+  },
+  "voyage": {
+    "repository": "merlinhalliday/De-Novo-Terra",
+    "commit": "5269fb257174a1f24429cdae8b0e9bc65f32ccb5"
+  },
+  "start": {
+    "repository": "merlinhalliday/START",
+    "commit": "539f02a7fa653085e676d9d8da6c93334a648541"
+  },
+  "mars": {
+    "repository": "merlinhalliday/Mars-Escape-3000",
+    "commit": "7c5f06b2317f39fbffe659d28857d97c2102ac26"
+  },
+  "waid": {
+    "repository": "merlinhalliday/WAID",
+    "commit": "f82cc20eaa170ae8cd84efa0bc2de18155271319"
+  }
+}

@@ -1,0 +1,90 @@
+---
+- name: Profile host on Ubuntu 24.04
+  hosts: all
+  become: true
+  tasks:
+    - name: Host dependencies
+      ansible.builtin.apt:
+        name: [age, caddy, cron, git, nodejs, python3-venv, libatomic1, openjdk-21-jre-headless, curl]
+        state: present
+    - name: Service accounts
+      ansible.builtin.user:
+        name: "{{ item }}"
+        system: true
+        shell: /usr/sbin/nologin
+        home: "{{ '/home/profile' if item == 'profile' else '/var/lib/' + item }}"
+        create_home: "{{ item != 'profile' }}"
+      loop: [jenkins, profile, buildagent]
+    - name: Keep application data outside releases
+      ansible.builtin.file:
+        path: "{{ item.path }}"
+        state: directory
+        owner: "{{ item.owner }}"
+        group: "{{ item.group | default(item.owner) }}"
+        mode: "{{ item.mode }}"
+      loop:
+        - { path: /opt/jenkins, owner: root, mode: '0755' }
+        - { path: /var/lib/jenkins/plugins, owner: jenkins, mode: '0755' }
+        - { path: /var/lib/jenkins/init.groovy.d, owner: jenkins, mode: '0700' }
+        - { path: /var/lib/buildagent, owner: buildagent, mode: '0750' }
+        - { path: /var/lib/buildagent/work, owner: buildagent, mode: '0750' }
+        - { path: /srv/profile, owner: buildagent, mode: '0755' }
+        - { path: /srv/profile/releases, owner: buildagent, mode: '0755' }
+        - { path: /srv/profile/packages, owner: buildagent, mode: '0700' }
+        - { path: /srv/profile-private, owner: root, group: buildagent, mode: '0750' }
+        - { path: /var/lib/waid, owner: profile, mode: '0700' }
+        - { path: /var/backups/merlin, owner: root, mode: '0700' }
+        - { path: /etc/systemd/system/profile.service.d, owner: root, mode: '0755' }
+    - name: Release switch notification
+      ansible.builtin.file:
+        path: /srv/profile/refresh
+        state: touch
+        modification_time: preserve
+        access_time: preserve
+        owner: buildagent
+        mode: '0644'
+    - name: Pinned Jenkins controller
+      ansible.builtin.get_url:
+        url: https://get.jenkins.io/war-stable/2.580.3/jenkins.war
+        dest: /opt/jenkins/jenkins.war
+        checksum: sha256:39f69dbd41d78b050183684f81e2eb581bf032ed1c529e5d8fa8884b5fd062e2
+        mode: '0644'
+    - name: Install the pinned plugin set during bootstrap
+      ansible.builtin.get_url:
+        url: "{{ item.value.url }}"
+        dest: "/var/lib/jenkins/plugins/{{ item.key }}.jpi"
+        owner: jenkins
+        group: jenkins
+        mode: '0644'
+        checksum: "sha256:{{ item.value.hash }}"
+      loop: "{{ lookup('file', 'plugins.json') | from_json | dict2items }}"
+      loop_control:
+        label: "{{ item.key }}"
+      tags: [never, bootstrap]
+    - name: Systemd configuration
+      ansible.builtin.copy:
+        src: "{{ item }}"
+        dest: "/etc/systemd/system/{{ item }}"
+        mode: '0644'
+      loop: [jenkins.service, profile.service, profile-agent.service, profile-refresh.path, profile-refresh.service]
+    - name: Runtime paths and deployment scripts
+      ansible.builtin.copy:
+        src: "{{ item.src }}"
+        dest: "{{ item.dest }}"
+        mode: "{{ item.mode }}"
+      loop:
+        - { src: waid.conf, dest: /etc/systemd/system/profile.service.d/waid.conf, mode: '0644' }
+        - { src: merlin.groovy, dest: /var/lib/jenkins/init.groovy.d/merlin.groovy, mode: '0644' }
+        - { src: backup.sh, dest: /usr/local/sbin/merlin-backup, mode: '0750' }
+        - { src: Caddyfile, dest: /etc/caddy/Caddyfile, mode: '0644' }
+    - name: Daily encrypted snapshot
+      ansible.builtin.copy:
+        dest: /etc/cron.d/merlin-backup
+        mode: '0644'
+        content: "15 2 * * * root /usr/local/sbin/merlin-backup\n"
+    - name: Enable services without forcing a deployment
+      ansible.builtin.systemd:
+        name: "{{ item }}"
+        daemon_reload: true
+        enabled: true
+      loop: [jenkins, profile-agent, profile-refresh.path, profile, caddy, cron]
