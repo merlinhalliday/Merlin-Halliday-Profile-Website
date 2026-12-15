@@ -6,6 +6,10 @@ merlindigital.net, www.merlindigital.net, http://merlindigital.net, http://www.m
 	redir @insecure https://{host}{uri} 308
 	encode gzip
 	header X-Content-Type-Options nosniff
+	redir /observatory /observatory/ 308
+	handle /observatory/* {
+		reverse_proxy 127.0.0.1:8130
+	}
 	handle_path /games/* {
 		root * /srv/profile/current/games
 		file_server
