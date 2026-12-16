@@ -1,78 +1,81 @@
-title: What happened in those 44 seconds?
-category: Python · WebSockets · Market data
+title: Would I still pick yesterday’s winners?
+category: Python · Market data · Statistics
 order: 2
 cover: runner
 format: png
-alt: The Coinbase BTC midpoint and both sides of the Polymarket Up book during the 23:25 UTC candle.
-summary: Bitcoin moved about 0.22%. In the same 44 seconds an 83¢ bid became a 1¢ bid. I wanted to be able to wind the clock back and inspect the order books.
+alt: An ETH account with a 53.8% win rate, a mean entry of 47.9 cents and a rising cumulative score.
+summary: I ranked 197 accounts on twelve hours of Ethereum markets, kept the top ten and gave them another twelve hours. Then I discovered what the account in first place had been doing.
 
-At 23:28:20 UTC on 15 December 2026 the best bid for Bitcoin on Coinbase was $44,430.56. Forty-four seconds later it was $44,332.39. If I plotted a day’s worth of Bitcoin prices on a graph the size of a postage stamp, I doubt I’d give that bit a second look.
+The account at the top of my leaderboard had picked the right side of 77 out of 133 Ethereum markets. It had also bought the wrong side of **all 133**.
 
-On Polymarket the best bid for **Up** went from 83 cents to one cent.
+I’d been looking at its first purchase in each market. When I went back through the activity, I found that in every single one it had bought both Up and Down.
 
-There’s a fairly important detail missing from my postage stamp. By the second observation there were only 56 seconds left for Bitcoin to finish the five minutes at or above its opening reference price.
+I rather like a result that makes me question what on earth I’ve put on the vertical axis.
 
-Select **BTC** and **Example** below. Click on the graph either side of 23:29 and look at the quantities in the table. **Live** takes you back to the current five minutes. You can also enter a date and time in UTC and step through the archive.
+## Give the same ten accounts another twelve hours
 
-<iframe class="observatory" src="/observatory/" title="Candle Observatory — Coinbase and Polymarket depth, account rankings and consensus" loading="lazy"></iframe>
+On Polymarket there’s a new question every five minutes. Will the price of ETH finish at or above its opening reference price? Each share in the winning outcome pays a dollar. The other side pays nothing.
 
-[Open the dashboard in its own tab](/observatory/) · [Read the Python on GitHub](https://github.com/merlinhalliday/candle-observatory)
+I took 288 consecutive questions, starting at 14:25 UTC on 15 December 2026. I divided them straight down the middle and used the first 144 to build a leaderboard. To qualify, an account needed a clear first purchase in at least 25 of those markets. That left me with 197 accounts.
 
-## How much could I have seen at 83 cents?
+I picked the ten with the highest score, drew a line at 02:25 UTC and kept exactly those ten for the remaining 144 questions. An account could disappear altogether and I’d still keep it in the group.
 
-Five shares. At 23:28:20 the best Up bid was for precisely five shares. Across the spread there were about 2,474 shares offered at 84 cents. By 23:29:04 there were about 2,644 shares bid at one cent and 820 offered at two.
+**Select ETH study** to reproduce the comparison. Pick a row to see the account’s history, then select a point on its graph to inspect the five minutes behind it. **Latest** returns to the most recent settled markets.
 
-I particularly like the five. A graph of the best prices gives that observation exactly the same visual weight as the one for 2,644 shares. If I’d only saved the price, I’d have permanently lost the distinction.
+<iframe class="observatory" src="/observatory/" title="Candle Observatory — explore account performance and completed five-minute markets" loading="lazy"></iframe>
 
-There’s another little trap here. Switch from Up to Down at the first observation and you’ll find those same quantities in reverse. The 84¢ offer for Up has a corresponding 16¢ bid for Down. Adding up both sides as independent evidence would give me a very impressive looking sample size.
+[Open the explorer in its own tab](/observatory/) · [Browse the Python on GitHub](https://github.com/merlinhalliday/candle-observatory)
 
-## Two projects, three books and one clock
+## What’s a win worth?
 
-In [ws_scraper](https://github.com/merlinhalliday/ws_scraper) I had a Python class called `WsSnapshotAggregator`. It kept the latest state for each market and sampled on a one-second grid. Polygale tackled a different question. Given the public activity on a particular five-minute market, could I work out which way individual accounts appeared to lean before the clock started?
+Imagine I get nine questions right out of ten. I pay 95 cents a time. I’ve spent $9.50 and got $9 back. An extremely gratifying 90% and I’m down 50 cents.
 
-I’ve pulled those two ideas into a much smaller project called **Candle Observatory**. For each of seven assets I keep a dollar book from [Coinbase](https://docs.cdp.coinbase.com/exchange/websocket-feed/channels) and separate Up and Down books from [Polymarket](https://docs.polymarket.com/market-data/realtime-data).
-
-Coinbase’s BTC-USD book carries on through 23:30. The two Polymarket books belong to a question which has just expired. There’s a fresh pair of token IDs for the next question. For a second or two I may have a perfectly good BTC price and absolutely nothing sensible to put underneath it.
-
-The check in [collect.py](https://github.com/merlinhalliday/candle-observatory/blob/main/collect.py) that prevents the previous answer leaking into the new question is rather pleasingly small.
+That’s why I wanted the entry price next to the win rate. For each account I take the first recorded buy **during** the five minutes, give it one share at that price and see what that share would have paid at settlement.
 
 ```python
-pair = state.get(symbol)
-books = pair[1] if pair and pair[0] == candle(now) else {}
+score = int(side == winner) - price
 ```
 
-Each connection starts with a snapshot. Subsequent updates replace the quantity at a price. A quantity of zero removes that price. I keep the sorted books in memory and save up to five levels on either side each second. That’s enough to inspect what was visible near the spread. Anything that appeared and disappeared between samples is gone.
+It follows that the average score per entry is simply the fraction correct minus the average price paid. For example, the account at the top of the first half, `a78e5329`, finished the full day with 148 correct out of 275. Its mean entry cost 47.90 cents. That works out at about 5.91 cents per observation.
 
-The upper plot is halfway between the Coinbase bid and ask. The lower plot shows both prices for Up, in cents per dollar. The shared clock tells me what had reached my VPS by each sample. I couldn’t use it to establish which exchange moved first within a second. I also use Polymarket’s published result to score the outcome. Coinbase is an interesting comparison and has its own prices.
+A useful check on my arithmetic. A fairly dreadful way to reconstruct that particular account’s finances.
 
-## I asked for 300 observations. Did I get them?
+I’ve ignored the quantities it chose, later purchases, sales, fees and anything it held before the question opened. The dollar amounts in the explorer describe the same one-share exercise for everybody. I can’t tell you what the owner actually earned.
 
-For the example above I got **299 timestamped rows**. Five of those had no usable Coinbase book. Four had no usable Up book. You can see a gap in the green line towards the beginning where the Coinbase connection dropped.
+## The bit I couldn’t see in the leaderboard
 
-I discard the local book on disconnect and leave a gap if the last update is more than 15 seconds old. That’s a compromise. A quiet book can also fall foul of that rule. A WebSocket replying to a heartbeat tells me very little about the state of any one of the seven assets.
+In the first half the ten leaders scored a combined **+$75.39 across 953 entries**. In the second half they participated more often, with **1,078 entries**, and scored **+$9.21**. Seven of the ten were still positive.
 
-On the VPS the recent samples go into SQLite. Once a candle finishes I compress each asset’s rows together with Zstandard. There’s a lot of repetition between consecutive seconds. For this particular five minutes the seven compressed blocks together came to **207,030 bytes**, excluding database overhead and account records. The insert and the removal of the loose rows share a transaction.
+That’s a drop from 7.91 cents per entry to 0.85 cents. The account in second place went from +$9.98 to −$6.46.
 
-The collector, the account tracker and the Plotly Dash application run as separate Linux services. Dash opens the database read-only. I can put a new version of [this website](/projects/jenkins) through Jenkins while the collector happily carries on observing the same five minutes.
+I’d be surprised if the first twelve hours didn’t look good. I’d just spent quite a bit of Python finding the ten accounts for which they looked particularly good.
 
-## What constitutes a vote?
+Now tick **Exclude markets where the account bought both sides**. The original leader vanishes. The new top ten score +$74.96 in the first half and +$52.36 in the second.
 
-Polygale’s `_build_vote_summaries` is the bit I wanted to keep. Consider the 23:25 market again. I take [public activity](https://docs.polymarket.com/api-reference/feeds/list-trades) for that specific question from 23:20 up to, but excluding, 23:25. There are two different five-minute questions in play here. It’s remarkably easy to query the wrong one.
+Tempting, isn’t it? I came up with that filter after looking at the results. I also need the activity from the rest of a market to know whether an account bought the other side. I can use it to describe behaviour afterwards. I couldn’t have known it at the instant of the first purchase.
 
-Suppose an account acquired 12 Up shares, disposed of nine and acquired four Down shares during that interval. Counting the largest individual observation would give me Up. Taking the net change leaves three Up and four Down. I count one Down vote.
+For a proper follow-up I’d write down the rules first, leave them alone and repeat the comparison over fresh days. Ten accounts buying into the same five-minute question can all be right for exactly the same reason. A thousand entries don’t give me a thousand independent experiments.
 
-I floor each side at zero because I don’t know what the account held before my window opened. Equal amounts get no vote. An account with a thousand observations still gets at most one vote. The [scorer](https://github.com/merlinhalliday/candle-observatory/blob/main/scores.py) keeps a separate record for each asset and displays a shortened hash of the public address.
+## What I look for when I click on an account
 
-For the example candle, the later count was **74 Up and 53 Down**. That’s quite different from saying 74 people expected Bitcoin to go up. One person can have several accounts, an account can change its mind, and I’m inferring a preference from a small slice of its activity.
+**Coverage** is the fraction of the available settled markets in which I can count a first buy. An account appearing in 275 of 288 questions has a very different habit from one that turns up six times. Markets per day uses the elapsed observation period, including days the account sat out. I leave it blank for periods shorter than a day.
 
-## The result I’m most suspicious of is a good one
+**Mean delay** measures seconds from the start of the question. Getting the direction right four seconds in and getting it right with four seconds left are two rather different achievements. The price at entry helps explain the difference.
 
-I kept Polygale’s original rule. An account needs at least 25 resolved votes on that asset and a success rate of at least 55%. At least two qualifying accounts must vote and they must all agree. A two–one majority is a split. The leaderboard shows the latest records even when you’re looking at an older graph.
+**Both sides** tells me how often a second outcome featured in that account’s purchases. Addresses are pseudonymous and one person can control several. I don’t know the intention behind any of them.
 
-Fourteen out of 25 is 56%. One more wrong answer makes it 14 out of 26, or 53.8%. I can promote and demote the same account in the space of five minutes without learning very much about it.
+The highlighted minute in the table is the one containing the purchase. Its Polymarket price can differ from the account’s actual entry. The adjacent Coinbase candles give me a dollar price for comparison. I take the final result from Polymarket itself.
 
-There’s a more subtle problem with doing this retrospectively. If I pick today’s most successful accounts and go back to see how well they did yesterday, yesterday’s results helped me choose them.
+## The collector I switched off
 
-So the live panel looks ahead to the **next** candle. I save the last eligible tally I actually saw before it opened. Public reports can arrive late, so once the candle has ended I fetch the interval again for the individual records. The later count can change. The earlier consensus stays put. Where I have only historical activity I leave the reading blank.
+In [ws_scraper](https://github.com/merlinhalliday/ws_scraper) I’d built a one-second snapshot aggregator. In Polygale I’d been keeping a running tally of how often accounts appeared to get the direction right. My first attempt at combining them kept 21 order books in memory on my VPS.
 
-The figure I’d like to put beside the accuracy of that rule is how often it had anything to say. If it got nine out of ten right, I’d be rather keen to know whether I’d been sitting there for eleven candles or eleven thousand.
+After about ten and a half hours I’d saved 36,360 timestamped rows per asset. There should have been 37,533. I’d managed to give myself a rather interesting problem in WebSocket reliability, when the question I wanted to answer needed a price, a time, an account and an outcome.
+
+So I switched the sockets off.
+
+A Linux timer now runs [a small Python collector](https://github.com/merlinhalliday/candle-observatory/blob/main/collect.py) every five minutes. It fetches [one- and five-minute Coinbase candles](https://docs.cdp.coinbase.com/api-reference/exchange-api/rest-api/products/get-product-candles), Polymarket minute prices and the published results for seven assets. It gives activity ten minutes to arrive after the close and retries unresolved questions.
+
+I read the [public activity](https://docs.polymarket.com/api-reference/feeds/list-trades) one page at a time. Several purchases of the same outcome in the first second get a quantity-weighted price. If both outcomes appear in that second, I can’t reliably put them in order, so I leave that account out of that question.
+
+SQLite keeps the compact observations under a hash of the public address. Flask reads them and Plotly draws the chart. The page stays still while I’m reading it. There’s something to be said for a leaderboard that gives me time to work out why the person at the top is there.
