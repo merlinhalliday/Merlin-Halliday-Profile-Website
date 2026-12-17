@@ -2,7 +2,55 @@
 - name: Profile host on Ubuntu 24.04
   hosts: all
   become: true
+  handlers:
+    - name: Reload SSH
+      ansible.builtin.systemd:
+        name: ssh
+        state: reloaded
   tasks:
+    - name: Secure administrative access
+      tags: [access]
+      block:
+        - name: Install UFW
+          ansible.builtin.apt:
+            name: ufw
+            state: present
+        - name: Allow SSH, web traffic and HTTP/3 before enabling UFW
+          community.general.ufw:
+            rule: allow
+            port: "{{ item.port }}"
+            proto: "{{ item.proto }}"
+          loop:
+            - { port: '22', proto: tcp }
+            - { port: '80', proto: tcp }
+            - { port: '443', proto: tcp }
+            - { port: '443', proto: udp }
+        - name: Deny unsolicited inbound connections
+          community.general.ufw:
+            direction: incoming
+            policy: deny
+        - name: Permit outgoing connections
+          community.general.ufw:
+            direction: outgoing
+            policy: allow
+        - name: Enable host firewall
+          community.general.ufw:
+            state: enabled
+        - name: Require a provisioned root public key before switching SSH
+          ansible.builtin.command: ssh-keygen -l -f /root/.ssh/authorized_keys
+          changed_when: false
+          check_mode: false
+          no_log: true
+        - name: Require public key authentication ahead of cloud-init defaults
+          ansible.builtin.copy:
+            src: 00-merlin.conf
+            dest: /etc/ssh/sshd_config.d/00-merlin.conf
+            mode: '0644'
+            validate: /usr/sbin/sshd -t -f %s
+          notify: Reload SSH
+        - name: Check the combined SSH configuration
+          ansible.builtin.command: /usr/sbin/sshd -t
+          changed_when: false
     - name: Host dependencies
       ansible.builtin.apt:
         name: [age, caddy, cron, git, nodejs, python3-venv, libatomic1, openjdk-21-jre-headless, curl]

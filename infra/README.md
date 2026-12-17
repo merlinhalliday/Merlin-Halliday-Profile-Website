@@ -8,6 +8,10 @@ For automatic proposals, install a GitHub App on the website repository only wit
 
 ## Provisioning
 
+The host uses key-only SSH on TCP 22. Verify the root key from a second terminal and check provider console access before applying the access tasks. Keep the original session open until a fresh key login succeeds. The playbook uses the community.general UFW module. It allows TCP 22, 80 and 443 plus UDP 443 on a standard dual-stack Ubuntu host. Existing UFW exceptions are preserved, so review `ufw status verbose` after provisioning.
+
+Use `--tags access` to apply just the SSH and firewall tasks. Check `sshd -T` for public-key authentication. The Jenkins controller listens on loopback and disables its TCP agent port on startup. The build agent uses WebSocket. After a maintenance reboot check the agent is online, `systemctl --failed`, the website's `/health` and `/observatory/health`.
+
 Target Ubuntu 24.04. Copy the infrastructure directory to an administrative workspace on the VPS. Review the diff before applying it.
 
 ```sh
