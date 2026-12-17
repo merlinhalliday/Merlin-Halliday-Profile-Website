@@ -56,6 +56,28 @@ Tempting, isn’t it? I came up with that filter after looking at the results. I
 
 For a proper follow-up I’d write down the rules first, leave them alone and repeat the comparison over fresh days. Ten accounts buying into the same five-minute question can all be right for exactly the same reason. A thousand entries don’t give me a thousand independent experiments.
 
+## 17 December · What happened to the ten I picked?
+
+I left both lists of accounts alone and looked at the next 144 ETH markets, from 14:25 UTC on 16 December to 02:25 the following morning. The original ten scored **−$7.85 across 926 entries**. Five finished positive. My original leader, which had appeared in 275 of the previous 288 markets, made one qualifying appearance in the next 144.
+
+The ten I’d picked with the two-sided filter did rather better. They scored **+$45.68 across 491 entries** with the filter still on. Then I tried a slightly different question.
+
+**What if I use yesterday’s behaviour to choose the accounts, then count everything they do today?**
+
+I kept those same ten addresses and put back the first buys from markets in which they went on to buy the opposite side. That added 417 observations. Between them those 417 scored **−$32.39**, bringing the total down to **+$13.29 across 908 entries**. Nine accounts appeared. I left the tenth on the list with a score of zero.
+
+That’s the distinction I’d missed. I can know at breakfast which accounts bought both sides yesterday. I can’t know at breakfast which of today’s first buys I’ll be throwing away by teatime. The difference between those two scores comes entirely from what I let myself find out afterwards.
+
+I’ve put the [calculation for all three periods on GitHub](https://github.com/merlinhalliday/candle-observatory/blob/main/study.sql). This is still one short sequence of markets, and I chose the filter after seeing the original results.
+
+## Seven very quiet questions
+
+While checking the figures I noticed a curious stretch in the original sample. From 15:25 to 16:00 UTC on 15 December, all seven assets had published outcomes and **no in-window buys in the public feed**. I asked the API again for each market and got the same answer. The Coinbase candles were there throughout.
+
+I don’t know whether that was a quiet market, a pause or a hole in the reporting. I do know it affected a number I’d been rather pleased with. The leading ETH account appeared in 275 of 288 settled markets, or 95.5%. Of the 281 markets in which I could see a qualifying purchase by anybody, it appeared in 97.9%.
+
+I’ve kept all the settled questions in the coverage calculation. The explorer now shows how many had an observable first buy alongside that denominator.
+
 ## What I look for when I click on an account
 
 **Coverage** is the fraction of the available settled markets in which I can count a first buy. An account appearing in 275 of 288 questions has a very different habit from one that turns up six times. Markets per day uses the elapsed observation period, including days the account sat out. I leave it blank for periods shorter than a day.
@@ -78,4 +100,4 @@ A Linux timer now runs [a small Python collector](https://github.com/merlinhalli
 
 I read the [public activity](https://docs.polymarket.com/api-reference/feeds/list-trades) one page at a time. Several purchases of the same outcome in the first second get a quantity-weighted price. If both outcomes appear in that second, I can’t reliably put them in order, so I leave that account out of that question.
 
-SQLite keeps the compact observations under a hash of the public address. Flask reads them and Plotly draws the chart. The page stays still while I’m reading it. There’s something to be said for a leaderboard that gives me time to work out why the person at the top is there.
+SQLite keeps the compact observations under a hash of the public address. Flask reads them and Plotly draws the chart. The page stays still while I’m reading it. There’s something to be said for a leaderboard that gives me time to work out why the account at the top is there.
