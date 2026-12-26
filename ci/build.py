@@ -12,6 +12,8 @@ import shutil
 import subprocess
 import sys
 
+from render_cv import render_cv
+
 projects = json.loads(Path("projects.json").read_text())
 work = Path("work")
 out = Path("out")
@@ -54,14 +56,15 @@ def assemble(private):
             ".git*", "__pycache__", ".pytest_cache", "*.sqlite*", "test*.*", "demo.py"))
     if private:
         subprocess.run(["sha256sum", "--check", "media.sha256"], cwd=private, check=True)
-        for folder in ["templates", "static"]:
-            shutil.copytree(private / folder, site / folder, dirs_exist_ok=True)
-        assert (site / "static/Merlin-Halliday-CV.pdf").read_bytes().startswith(b"%PDF-")
+        source = (private / "cv.md").read_text(encoding="utf-8-sig")
+        for cover in ["hever", "freedive", "hockey"]:
+            shutil.copy(private / "static" / (cover + ".webp"), site / "static")
     else:
         # Public checks never receive personal files.
-        (site / "templates/cv.html").write_text('{% extends "base.html" %}')
+        source = "Sample role\n\n# Example candidate\n\n## Experience\n\nSample project."
         for cover in ["hever", "freedive", "hockey"]:
             shutil.copy(site / "static/voyage.webp", site / "static" / (cover + ".webp"))
+    render_cv(source, site)
     revision = git("rev-parse", "HEAD")
     metadata = dict(build=os.getenv("BUILD_NUMBER", "preview"), revision=revision,
                     projects=projects, created=datetime.now(timezone.utc).strftime("%d %b %Y %H:%M UTC"),

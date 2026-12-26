@@ -25,6 +25,9 @@ for name in ("pipes/pipes.png", "pipes/pipe_data.json", "voyage/ship.png",
 
 app.testing = True
 client = app.test_client()
+assert not Path("site/static/cv.md").exists()
+assert b"/static/Merlin-Halliday-CV.pdf" in client.get("/cv").data
+assert client.get("/static/Merlin-Halliday-CV.pdf").data.startswith(b"%PDF-")
 with app.app_context():
     for path in ["/", "/cv", "/projects", "/about", "/build", "/waid/", "/waid/assets/app.js"]:
         assert client.get(path).status_code == 200, path
