@@ -31,7 +31,13 @@ runuser -u buildagent -- /var/lib/buildagent/testenv/bin/playwright install chro
 systemctl start profile-agent
 ```
 
-Restore /etc/waid.env, /var/lib/waid/tasks.sqlite and /srv/profile-private from an encrypted backup. Preserve ownership and permissions. Place the public encryption recipient in /etc/profile-backup.pub. The media bundle contains templates/cv.html and the four published files under static. Recompute media.sha256 from approved inputs after changing them. Never use a GitHub PR job to read this directory.
+Restore /etc/waid.env, /var/lib/waid/tasks.sqlite and /srv/profile-private from an encrypted backup. Preserve ownership and permissions. Place the public encryption recipient in /etc/profile-backup.pub. The private bundle contains cv.md and the three photos under static. Recompute media.sha256 from approved inputs after changing them. Never use a GitHub PR job to read this directory.
+
+### Updating the CV
+
+Edit the private UTF-8 `cv.md` outside the repository. Start with a role line, a blank line, a `# Name` heading, contact links and an introduction. Use `##` for each section. Single line breaks are preserved. Keep all content suitable for public display.
+
+Copy the file to `/srv/profile-private/cv.md` and refresh its entry in `media.sha256`. Run Jenkins `profile-release` with REHEARSE unchecked and RESTORE empty. Private edits alone do not trigger Git polling. Verify `/cv` and its PDF download. Jenkins renders both from the same Markdown during assembly using Chromium and `ci/cv.css`. Public builds exercise the same renderer with sample text.
 
 ## Release and recovery
 
