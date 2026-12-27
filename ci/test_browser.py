@@ -79,11 +79,17 @@ def test_release():
             expect(page.locator("h1")).to_have_text("Build " + build)
             assert page.locator('a[href*="/commit/"]').count() == 7
             page.goto(url + "/104/")
-            for w,h in [(1280,800), (390,844), (320,568)]:
+            assert page.evaluate("[...document.querySelectorAll('#planner .brand img')].every(i => i.naturalWidth)")
+            for w,h in [(1440,900), (1280,800), (768,1024), (667,375), (390,844), (320,568)]:
                 page.set_viewport_size({"width":w, "height":h})
                 page.evaluate("new Promise(done => requestAnimationFrame(() => requestAnimationFrame(done)))")
                 assert page.locator(".pair").count() in (52,53)
                 assert page.evaluate("calendar.offsetHeight <= space.clientHeight && document.body.scrollWidth <= innerWidth")
+                assert page.evaluate("""[...calendar.querySelectorAll('.block')].every(b => {
+                    const date = b.parentNode.querySelector('time')
+                    return !b.textContent || b.offsetTop + b.offsetHeight - parseFloat(getComputedStyle(b).lineHeight)
+                        >= date.offsetTop + date.offsetHeight
+                })""")
             assert page.evaluate("""[...document.querySelectorAll('.day.busy')].every(day => {
                 const bands = [...day.querySelectorAll('.block')]
                 const total = bands.reduce((sum, band) => sum + parseFloat(band.style.height), 0)
