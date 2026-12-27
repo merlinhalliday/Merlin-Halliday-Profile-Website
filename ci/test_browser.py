@@ -84,8 +84,21 @@ def test_release():
                 page.evaluate("new Promise(done => requestAnimationFrame(() => requestAnimationFrame(done)))")
                 assert page.locator(".pair").count() in (52,53)
                 assert page.evaluate("calendar.offsetHeight <= space.clientHeight && document.body.scrollWidth <= innerWidth")
+            assert page.evaluate("""[...document.querySelectorAll('.day.busy')].every(day => {
+                const bands = [...day.querySelectorAll('.block')]
+                const total = bands.reduce((sum, band) => sum + parseFloat(band.style.height), 0)
+                return Math.abs(total - 100) < 0.01
+            })""")
             page.locator(".day").first.click()
             expect(page.locator("#editor")).to_be_visible()
+            page.click("#weekend .close")
+            page.click("#account")
+            page.fill("#email", "weekends@example.org")
+            page.click("#loginForm button")
+            page.click("#people")
+            expect(page.locator("#sharing")).to_be_visible()
+            page.click("#back")
+            expect(page.locator("#owner")).to_have_text("My year")
             page.set_viewport_size({"width":1280,"height":840})
             page.goto(url + "/waid/")
             page.fill("input[type=email]", "qa@example.org")
