@@ -2,6 +2,7 @@ title: What Am I Doing?
 category: WAID · Flask & SQLite
 order: 3
 app: /waid/
+app_name: WAID
 cover: waid
 summary: Why dragging a task up one row also moves the timer, and what I learnt from trying to account for five missing seconds.
 

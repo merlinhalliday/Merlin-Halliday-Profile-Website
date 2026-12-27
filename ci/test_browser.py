@@ -77,7 +77,16 @@ def test_release():
                         expect(frame.locator("#pause")).to_have_text("Resume")
             page.goto(url + "/build")
             expect(page.locator("h1")).to_have_text("Build " + build)
-            assert page.locator('a[href*="/commit/"]').count() == 6
+            assert page.locator('a[href*="/commit/"]').count() == 7
+            page.goto(url + "/104/")
+            for w,h in [(1280,800), (390,844), (320,568)]:
+                page.set_viewport_size({"width":w, "height":h})
+                page.evaluate("new Promise(done => requestAnimationFrame(() => requestAnimationFrame(done)))")
+                assert page.locator(".pair").count() in (52,53)
+                assert page.evaluate("calendar.offsetHeight <= space.clientHeight && document.body.scrollWidth <= innerWidth")
+            page.locator(".day").first.click()
+            expect(page.locator("#editor")).to_be_visible()
+            page.set_viewport_size({"width":1280,"height":840})
             page.goto(url + "/waid/")
             page.fill("input[type=email]", "qa@example.org")
             page.press("input[type=email]", "Enter")

@@ -20,7 +20,7 @@ The first nine builds of this site started with an archive assembled on my PC. J
 Here’s how I’ve organised the replacement.
 
 <figure class="pipeline">
-<div><strong>Website commit</strong><br>Flask, articles, pipeline and five project revisions</div>
+<div><strong>Website commit</strong><br>Flask, articles, pipeline and six project revisions</div>
 <span>↓</span>
 <div><strong>Jenkins agent</strong><br>Fetch each revision and assemble one candidate</div>
 <span>↓</span>

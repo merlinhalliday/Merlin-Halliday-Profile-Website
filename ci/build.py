@@ -26,8 +26,8 @@ def git(*args):
 
 
 def checkout():
-    if set(projects) != {"mars", "start", "pipes", "voyage", "waid"}:
-        raise ValueError("Expected all five projects")
+    if set(projects) != {"mars", "start", "pipes", "voyage", "waid", "hundredandfour"}:
+        raise ValueError("Unexpected project list")
     work.mkdir(exist_ok=True)
     for slug, project in projects.items():
         repo, commit = project["repository"], project["commit"]
@@ -51,7 +51,7 @@ def assemble(private):
     shutil.copy("main.py", site)
     shutil.copy("requirements.lock", out)
     for slug in projects:
-        dest = site / slug if slug == "waid" else games / slug
+        dest = site / slug if slug in {"waid", "hundredandfour"} else games / slug
         shutil.copytree(work / slug, dest, ignore=shutil.ignore_patterns(
             ".git*", "__pycache__", ".pytest_cache", "*.sqlite*", "test*.*", "demo.py"))
     if private:

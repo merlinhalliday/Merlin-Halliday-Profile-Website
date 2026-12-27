@@ -7,7 +7,7 @@
   <a class="back" href="/#{{ section }}">← {{ section|capitalize }}</a>
   <div class="label">{{ post.category }}</div>
   <h1>{{ post.title }}</h1>
-  {% if post.app %}<a class="button" href="{{ post.app }}">Open WAID ↗</a>{% endif %}
+  {% if post.app %}<a class="button" href="{{ post.app }}">Open {{ post.app_name }} ↗</a>{% endif %}
   {% if post.play %}
     <p>{{ post.controls }}</p>
     <iframe class="{{ post.play }}" src="/games/{{ post.play }}/?v={{ build }}" title="{{ post.title }}" allowfullscreen></iframe>

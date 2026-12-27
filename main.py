@@ -10,9 +10,11 @@ from flask import Flask, render_template
 from flask_flatpages import FlatPages
 
 from waid import waid
+from hundredandfour import planner
 
 app = Flask(__name__)
 app.register_blueprint(waid)
+app.register_blueprint(planner)
 app.config.update(
     SECRET_KEY=os.environ.get("WAID_SESSION_KEY") or secrets.token_hex(32),
     SESSION_COOKIE_NAME="waid",
