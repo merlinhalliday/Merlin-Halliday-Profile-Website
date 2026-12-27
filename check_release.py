@@ -30,7 +30,7 @@ assert b"/static/Merlin-Halliday-CV.pdf" in client.get("/cv").data
 assert client.get("/static/Merlin-Halliday-CV.pdf").data.startswith(b"%PDF-")
 with app.app_context():
     for path in ["/", "/cv", "/projects", "/about", "/build", "/waid/", "/waid/assets/app.js",
-                 "/104/", "/104/assets/year.js", "/104/assets/year.css"]:
+                 "/104/", "/104/friends/", "/104/assets/year.js", "/104/assets/year.css"]:
         assert client.get(path).status_code == 200, path
     for post in posts:
         assert client.get("/projects/" + post.path).status_code == 200
