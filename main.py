@@ -40,7 +40,8 @@ app.jinja_env.globals["build"] = build
 @app.get("/")
 @app.get("/projects")
 def home():
-    articles = sorted(posts, key=lambda post: post["order"])
+    listed = [post for post in posts if post.meta.get("listed", True)]
+    articles = sorted(listed, key=lambda post: post["order"])
     return render_template("index.html", articles=articles)
 
 

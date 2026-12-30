@@ -4,6 +4,8 @@ My Flask portfolio brings five independent projects together. The [website](http
 
 ## Edit the site
 
+To hide a card from the homepage and `/projects`, add `listed: false` alongside `order` in the article header. Remove that line to restore the card. The article URL and Markdown remain public.
+
 Edit a Markdown file under `posts/`. Each starts with YAML followed by a blank line. Keep the filename stable because it becomes the article URL. Use `section: games` or `section: interests` to move a card out of Selected projects. Use the cover basename, with `format: png` for PNGs. Only trusted authors should supply Markdown since articles can contain HTML.
 
 The CV template, downloadable CV and three water sports photos are intentionally absent. The public test build substitutes a blank CV and a generated world map. Never commit task data, authentication material, original photo libraries or private configuration.
