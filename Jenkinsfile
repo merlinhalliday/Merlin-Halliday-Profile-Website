@@ -38,6 +38,10 @@ pipeline {
                 '''
             }
         }
+        stage('Verify AMO beta') {
+            when { expression { !params.RESTORE } }
+            steps { sh 'python ci/test_amo.py' }
+        }
         stage('Test games and browser') {
             when { expression { !params.RESTORE } }
             steps { sh 'bash ci/test.sh' }

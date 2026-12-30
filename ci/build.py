@@ -11,6 +11,7 @@ import re
 import shutil
 import subprocess
 import sys
+import tarfile
 
 from render_cv import render_cv
 
@@ -26,13 +27,18 @@ def git(*args):
 
 
 def checkout():
-    if set(projects) != {"mars", "start", "pipes", "voyage", "waid", "hundredandfour"}:
+    if set(projects) != {"mars", "start", "pipes", "voyage", "waid", "hundredandfour", "amo"}:
         raise ValueError("Unexpected project list")
     work.mkdir(exist_ok=True)
     for slug, project in projects.items():
         repo, commit = project["repository"], project["commit"]
         if not re.fullmatch("merlinhalliday/[a-zA-Z0-9_-]+", repo) or not re.fullmatch("[a-f0-9]{40}", commit):
             raise ValueError(slug)
+        # AMO is built by its private push workflow. No GitHub credentials on the agent.
+        if slug == "amo":
+            if repo != "merlinhalliday/AMO" or not re.fullmatch("[a-f0-9]{64}", project["sha256"]):
+                raise ValueError("Invalid AMO pin")
+            continue
         dest = work / slug
         git("init", "-q", str(dest))
         git("-C", str(dest), "fetch", "--quiet", "--depth=1", "https://github.com/" + repo + ".git", commit)
@@ -40,6 +46,21 @@ def checkout():
         if git("-C", str(dest), "rev-parse", "HEAD") != commit:
             raise ValueError("Wrong revision for " + slug)
         print(repo, commit)
+
+
+def unpack_amo(private):
+    pin = projects["amo"]
+    package = private / "amo" / (pin["sha256"] + ".tar.gz")
+    with package.open("rb") as source:
+        if sha256(source.read()).hexdigest() != pin["sha256"]:
+            raise ValueError("AMO package checksum mismatch")
+        source.seek(0)
+        with tarfile.open(fileobj=source, mode="r:gz") as archive:
+            archive.extractall(out / "amo", filter="data")
+    if (out / "amo/revision").read_text().strip() != pin["commit"]:
+        raise ValueError("AMO revision mismatch")
+    if not os.access(out / "amo/AMO", os.X_OK) or not (out / "amo/wwwroot/index.html").is_file():
+        raise ValueError("Incomplete AMO server or client")
 
 
 def assemble(private):
@@ -51,6 +72,10 @@ def assemble(private):
     shutil.copy("main.py", site)
     shutil.copy("requirements.lock", out)
     for slug in projects:
+        if slug == "amo":
+            if private:
+                unpack_amo(private)
+            continue
         dest = site / slug if slug in {"waid", "hundredandfour"} else games / slug
         shutil.copytree(work / slug, dest, ignore=shutil.ignore_patterns(
             ".git*", "__pycache__", ".pytest_cache", "*.sqlite*", "test*.*", "demo.py"))

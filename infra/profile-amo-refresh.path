@@ -1,0 +1,6 @@
+[Unit]
+Description=Watch for Jenkins AMO upgrades and rollbacks
+[Path]
+PathChanged=/srv/profile/amo-refresh
+[Install]
+WantedBy=multi-user.target

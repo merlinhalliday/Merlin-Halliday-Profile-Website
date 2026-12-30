@@ -22,5 +22,10 @@
   "waid": {
     "repository": "merlinhalliday/WAID",
     "commit": "53bf51b85f319bc6e89d489e866daa0eb9b4ea7c"
+  },
+  "amo": {
+    "repository": "merlinhalliday/AMO",
+    "commit": "ded75f5364b223884c9034c084ca55357a8fec43",
+    "sha256": "253b5d7ebb9ee5d121238ab0184162d58243aab3a71297aa9dad2c1c2c522dc0"
   }
 }

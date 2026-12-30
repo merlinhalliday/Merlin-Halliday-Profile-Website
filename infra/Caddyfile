@@ -10,6 +10,16 @@ merlindigital.net, www.merlindigital.net, http://merlindigital.net, http://www.m
 	handle /observatory/* {
 		reverse_proxy 127.0.0.1:8130
 	}
+	@amoWWW {
+		host www.merlindigital.net
+		path /amo /amo/*
+	}
+	redir @amoWWW https://merlindigital.net{uri} 308
+	redir /amo /amo/ 308
+	handle_path /amo/* {
+		header Cache-Control "no-store"
+		reverse_proxy 127.0.0.1:8150
+	}
 	handle_path /games/* {
 		root * /srv/profile/current/games
 		file_server

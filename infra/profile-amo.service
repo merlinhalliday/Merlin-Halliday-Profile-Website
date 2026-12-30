@@ -1,0 +1,29 @@
+[Unit]
+Description=Andromeda Mining Outpost browser game
+After=network.target
+ConditionPathExists=/srv/profile/amo-current/AMO
+
+[Service]
+User=amo
+WorkingDirectory=/srv/profile/amo-current
+ExecStart=/srv/profile/amo-current/AMO
+Environment=AMO_ORIGIN=https://merlindigital.net
+Environment=AMO_LISTEN=http://127.0.0.1:8150
+Environment=DOTNET_EnableDiagnostics=0
+Restart=on-failure
+RestartSec=3
+MemoryMax=768M
+TasksMax=128
+NoNewPrivileges=true
+PrivateTmp=true
+PrivateDevices=true
+ProtectSystem=strict
+ProtectHome=true
+ProtectKernelTunables=true
+ProtectControlGroups=true
+RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6
+CapabilityBoundingSet=
+InaccessiblePaths=-/srv/profile-private -/var/lib/jenkins -/var/lib/buildagent -/var/lib/waid -/etc/waid.env
+
+[Install]
+WantedBy=multi-user.target
