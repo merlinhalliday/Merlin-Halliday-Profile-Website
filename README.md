@@ -1,6 +1,6 @@
 # Merlin Digital
 
-My Flask portfolio brings five independent projects together. The [website](https://merlindigital.net) is the integration point. Each entry in `projects.json` pins one Git commit.
+My Flask portfolio brings seven pinned projects together. The [website](https://merlindigital.net) is the integration point. Each entry in `projects.json` pins one Git commit.
 
 ## Edit the site
 
@@ -25,11 +25,11 @@ bash ci/test.sh
 python ci/drills.py
 ```
 
-The browser checks run against a disposable server and SQLite database. To preview the assembled pages with their games, run `python -m flask --app ci.test_browser:app run`. The public build is for QA. Only the release agent adds private content.
+The browser checks run against a disposable server and SQLite database. To preview the assembled pages with their games, run `python -m flask --app ci.test_browser:app run`. The public build is for QA. It tests the AMO article and launch link. The private game workflow and Jenkins exercise the real browser game. Only the release agent adds private content.
 
 ## Shipping changes
 
-1. Push a project branch, confirm its independent tests pass and merge it to main. The website’s update workflow checks the five main branches twice an hour. It only proposes a revision with a successful push test for that same commit.
+1. Push a project branch, confirm its independent tests pass and merge it to main. The website’s update workflow checks the six public projects twice an hour. For the private AMO beta, follow the [artifact staging steps](infra/README.md#amo-browser-beta). It only proposes a revision with a successful push test for that same commit.
 2. Review the version diff, run integration and merge the website PR. For an article-only change start here. Protect main with the integration check, require pull requests and allow a solo maintainer to merge without an additional review.
 3. Jenkins checks main every two minutes. It assembles the candidate, runs the same checks, retains the tested archive and switches the current release. Check [health](https://merlindigital.net/health) and [the revision list](https://merlindigital.net/build).
 

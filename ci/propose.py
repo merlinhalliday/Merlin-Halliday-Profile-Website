@@ -19,6 +19,8 @@ projects = json.loads(manifest.read_text())
 run("git", "config", "user.name", "github-actions[bot]")
 run("git", "config", "user.email", "41898282+github-actions[bot]@users.noreply.github.com")
 for name, project in projects.items():
+    if name == "amo":  # Private artifacts are paired with their digest by stage_amo.ps1.
+        continue
     repo = project["repository"]
     head = fetch(repo + "/commits/main")["sha"]
     if head == project["commit"]:

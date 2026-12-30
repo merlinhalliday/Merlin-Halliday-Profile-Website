@@ -21,27 +21,39 @@ def expect_failure(name, cmd, evidence, **kwargs):
     print(f"{name}: expected failure verified in {monotonic() - started:.1f}s", flush=True)
 
 
-def rollback(base):
+def rollback(base, game_failure=False):
     # Simulate a failed service against the real switch and recovery script.
     app = Flask(__name__)
     for number in ["1", "2"]:
         (base / "releases" / number).mkdir(parents=True)
+    # A healthy Flask revision must still roll back when the new game cannot start.
+    if game_failure:
+        candidate = base / "releases/2/amo"
+        candidate.mkdir()
+        (candidate / "revision").write_text("a" * 40)
     current = base / "current"
     current.symlink_to(base / "releases/1")
 
     @app.get("/health")
     @app.get("/")
     def health():
-        if current.resolve().name == "2":
+        if not game_failure and current.resolve().name == "2":
             abort(503)
-        return {"build": "1"}
+        return {"build": current.resolve().name}
+
+    @app.get("/ready")
+    def unavailable():
+        abort(503)
 
     server = make_server("127.0.0.1", 0, app)
     Thread(target=server.serve_forever, daemon=True).start()
-    env = dict(os.environ, PROFILE_ROOT=str(base), PROFILE_PORT=str(server.server_port))
+    env = dict(os.environ, PROFILE_ROOT=str(base), PROFILE_PORT=str(server.server_port),
+               AMO_PORT=str(server.server_port))
     try:
-        expect_failure("rollback", ["bash", "release.sh", "2"], "Rollback verified", env=env)
+        name = "amo-rollback" if game_failure else "rollback"
+        expect_failure(name, ["bash", "release.sh", "2"], "Rollback verified", env=env)
         assert current.resolve() == base / "releases/1"
+        assert not (base / "amo-current").is_symlink()
     finally:
         server.shutdown()
 
@@ -62,3 +74,4 @@ with TemporaryDirectory() as temp:
     expect_failure("controls", [sys.executable, "-m", "pytest", "-q", str(Path("ci/test_browser.py").resolve())],
                    "Walking", cwd=base)
     rollback(base)
+    rollback(base / "game", game_failure=True)

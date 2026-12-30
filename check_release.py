@@ -37,6 +37,9 @@ with app.app_context():
         if "data-flow=" in post.html:
             assert client.get("/static/flow.js").status_code == 200
         assert Path("site/static", post["cover"] + "." + post.meta.get("format", "webp")).is_file()
+        if post.path == "amo":
+            assert post["app"] == "/amo/"
+            assert b'href="/amo/"' in client.get("/projects/amo").data
         if "play" in post.meta:
             for filename in ("index.html", "game.js", "phaser.min.js"):
                 assert (games / post["play"] / filename).is_file()

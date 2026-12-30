@@ -64,6 +64,8 @@ def test_release():
                     expect(page.locator(".hever-result iframe")).to_have_count(0)
                     expect(page.locator(".swim-post iframe")).to_have_attribute(
                         "src", "https://www.instagram.com/p/Db2rctnjHlz/embed/")
+                if link.endswith("/amo"):
+                    expect(page.get_by_role("link", name="Open AMO")).to_have_attribute("href", "/amo/")
                 if link.endswith("/runner"):
                     expect(page.locator("iframe.observatory")).to_have_attribute("src", "/observatory/")
                 if page.locator("iframe[src^='/games/']").count():
@@ -82,6 +84,7 @@ def test_release():
             page.goto(url + "/build")
             expect(page.locator("h1")).to_have_text("Build " + build)
             assert page.locator('a[href*="/commit/"]').count() == 7
+            expect(page.locator("tr", has_text="AMO")).to_contain_text("private")
             page.goto(url + "/104/")
             assert page.evaluate("[...document.querySelectorAll('#planner .brand img')].every(i => i.naturalWidth)")
             for w,h in [(1440,900), (1280,800), (768,1024), (667,375), (390,844), (320,568)]:

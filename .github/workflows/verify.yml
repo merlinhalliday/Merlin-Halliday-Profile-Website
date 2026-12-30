@@ -27,6 +27,7 @@ jobs:
       - run: python ci/build.py checkout
       - run: python ci/build.py assemble
       - run: bash ci/test.sh
+      - run: python ci/drills.py
       - uses: actions/upload-artifact@v4
         if: always()
         with:

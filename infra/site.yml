@@ -63,6 +63,12 @@
         home: "{{ '/home/profile' if item == 'profile' else '/var/lib/' + item }}"
         create_home: "{{ item != 'profile' }}"
       loop: [jenkins, profile, buildagent]
+    - name: AMO service account
+      ansible.builtin.user:
+        name: amo
+        system: true
+        shell: /usr/sbin/nologin
+        create_home: false
     - name: Keep application data outside releases
       ansible.builtin.file:
         path: "{{ item.path }}"
@@ -80,17 +86,19 @@
         - { path: /srv/profile/releases, owner: buildagent, mode: '0755' }
         - { path: /srv/profile/packages, owner: buildagent, mode: '0700' }
         - { path: /srv/profile-private, owner: root, group: buildagent, mode: '0750' }
+        - { path: /srv/profile-private/amo, owner: root, group: buildagent, mode: '0750' }
         - { path: /var/lib/waid, owner: profile, mode: '0700' }
         - { path: /var/backups/merlin, owner: root, mode: '0700' }
         - { path: /etc/systemd/system/profile.service.d, owner: root, mode: '0755' }
     - name: Release switch notification
       ansible.builtin.file:
-        path: /srv/profile/refresh
+        path: "/srv/profile/{{ item }}"
         state: touch
         modification_time: preserve
         access_time: preserve
         owner: buildagent
         mode: '0644'
+      loop: [refresh, amo-refresh]
     - name: Pinned Jenkins controller
       ansible.builtin.get_url:
         url: https://get.jenkins.io/war-stable/2.580.3/jenkins.war
@@ -114,7 +122,8 @@
         src: "{{ item }}"
         dest: "/etc/systemd/system/{{ item }}"
         mode: '0644'
-      loop: [jenkins.service, profile.service, profile-agent.service, profile-refresh.path, profile-refresh.service]
+      loop: [jenkins.service, profile.service, profile-agent.service, profile-refresh.path, profile-refresh.service,
+             profile-amo.service, profile-amo-refresh.path, profile-amo-refresh.service]
     - name: Runtime paths and deployment scripts
       ansible.builtin.copy:
         src: "{{ item.src }}"
@@ -135,4 +144,4 @@
         name: "{{ item }}"
         daemon_reload: true
         enabled: true
-      loop: [jenkins, profile-agent, profile-refresh.path, profile, caddy, cron]
+      loop: [jenkins, profile-agent, profile-refresh.path, profile-amo-refresh.path, profile-amo, profile, caddy, cron]
