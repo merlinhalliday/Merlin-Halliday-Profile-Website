@@ -37,9 +37,13 @@ def test_release():
         try:
             page.goto(url)
             with app.app_context():
-                assert page.locator(".card").count() == len(list(posts))
+                paths = ["/projects/" + post.path for post in posts]
+                listed = ["/projects/" + post.path for post in posts if post.meta.get("listed", True)]
+            cards = page.locator(".card").evaluate_all("links => links.map(link => link.pathname)")
+            assert sorted(cards) == sorted(listed)
             assert page.evaluate("[...document.images].every(i=>i.naturalWidth)")
-            for link in page.locator(".card").evaluate_all("a=>a.map(x=>x.href)"):
+            for path in paths:
+                link = url + path
                 page.goto(link)
                 for w in (320, 375, 1280):
                     page.set_viewport_size({"width":w,"height":840})
