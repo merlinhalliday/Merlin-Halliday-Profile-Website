@@ -3,6 +3,8 @@ category: Multiplayer beta · Phaser 4 · C#
 order: 2
 section: games
 cover: amo
+show_cover: true
+alt: An engineer between the fabricators and the yellow tool lockers in the outpost workshop
 format: png
 app: /amo/
 app_name: AMO beta
@@ -16,14 +18,30 @@ That leaves the new engineer with a fairly awkward choice. Follow somebody throu
 
 ## Who wants the computer alive?
 
-The Governor runs the mine on behalf of the Andromeda Crusader Corp. It has a very high opinion of human life and a rather low opinion of our ability to organise it ourselves.
+The Governor runs the mine on behalf of the Andromeda Crusader Corp. We’re digging up the remains of an alien biosphere to grow forests on other planets. The Governor has a very high opinion of human life and a rather low opinion of our ability to organise it ourselves.
 
-The Agitators want to destroy it so their marines can land. The Xenos would prefer the marines stayed in orbit. They can win by blowing the generator or breaking containment down at the mine. The crew just have to keep all three systems intact for six minutes.
+The Agitators want to destroy it so their marines can land. The Xenos would prefer the marines stayed in orbit. They can win by blowing the generator or breaking containment down at the mine. The crew have to keep all three systems intact until the end of a twenty-minute shift.
 
-## A very small shift
+## What happened to the lights?
 
-This is a first playable version, inspired by Space Station 13 and 14. I’ve given the spare jobs to characters who follow fairly predictable routes. There’s no badge to tell you who’s at a keyboard. I rather like the idea of somebody deliberately walking the same route every twelve seconds to make themselves look less interesting.
+I’ve rebuilt the station. One of my favourite tests now involves taking a screwdriver for a walk along the concourse.
 
-The server decides who can see whom. While a bug is invisible I leave it out of the updates I send to the human players. Drawing it with the opacity turned down would have made for a very short detective story.
+Isolate the cable at **26, 23** and the load on the generator drops from 46 to 30 kW on an otherwise idle station. Medical and Engineering carry on as usual. Four other departments lose power, including Security. You can imagine how keen I am to hear the officer’s account of what they saw on CCTV.
 
-On a desktop, move with **WASD**, click a crew member to target them and use the numbered actions. **M** opens the deck plan. **Enter** opens chat. Check which channel you’re on before you tell anybody what you’ve seen.
+With wirecutters and a couple of spare coils you can recover the isolated section and run three lengths of cable round the gap. The desk comes back on. You can leave the hole in the circuit for the next engineer to puzzle over.
+
+There’s a rather nice consequence of letting people do this. You can be absolutely certain a wire is dead when you start cutting it. Somewhere out of sight, somebody else is just finishing a repair.
+
+## The cost of a new face
+
+I’ve given the crew twelve credits apiece. Open a powered locker and you can put in an order for supplies. Another worker has to bring the goods to that particular locker to get paid. Even the computer-controlled miners can dig up a lump of ore and deliver it to the workshop.
+
+I put the money on the ID card. I think I may have made things slightly worse for the engineer.
+
+There are twelve jobs and fourteen bodies in a shift. You take over a character when you join. There’s no badge to tell you who’s at a keyboard. I rather like the idea of somebody deliberately walking the same route every twelve seconds to make themselves look less interesting.
+
+## Joining a shift
+
+Use a desktop browser. **WASD** moves, **E** lists things within reach and **X** swaps hands. **M** opens the deck plan and **P** shows nearby cables. Press **Enter** to talk and **?** for the field guide. Local chat only reaches people nearby who can see you. If you find your double, you’ll have to go and tell somebody.
+
+AMO is a work in progress, inspired by Space Station 13 and 14. I’ve used artwork and sounds from the open source Space Station 14 project. Here are the [individual artists, sources and licences](/amo/station/credits.txt).

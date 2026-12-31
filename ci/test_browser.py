@@ -66,6 +66,8 @@ def test_release():
                         "src", "https://www.instagram.com/p/Db2rctnjHlz/embed/")
                 if link.endswith("/amo"):
                     expect(page.get_by_role("link", name="Open AMO")).to_have_attribute("href", "/amo/")
+                    assert page.locator("article img.cover").evaluate("img => img.naturalWidth > 0")
+                    expect(page.locator("article")).to_contain_text("twenty-minute shift")
                 if link.endswith("/runner"):
                     expect(page.locator("iframe.observatory")).to_have_attribute("src", "/observatory/")
                 if page.locator("iframe[src^='/games/']").count():
