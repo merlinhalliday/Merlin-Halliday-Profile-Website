@@ -68,6 +68,13 @@ def test_release():
                     expect(page.get_by_role("link", name="Open AMO")).to_have_attribute("href", "/amo/")
                     assert page.locator("article img.cover").evaluate("img => img.naturalWidth > 0")
                     expect(page.locator("article")).to_contain_text("twenty-minute shift")
+                if link.endswith("/outpost"):
+                    routes = page.locator("#outpost-routes")
+                    expect(routes.locator("span")).to_have_text(["Arrived in 65", "40 steps left"])
+                    routes.get_by_role("button", name="Finish").click()
+                    expect(routes.locator("span").last).to_have_text("Arrived in 105")
+                    page.get_by_role("button", name="Next building phase").click()
+                    expect(page.locator("#outpost-eras output")).to_have_text("Phase 2 of 5")
                 if link.endswith("/runner"):
                     expect(page.locator("iframe.observatory")).to_have_attribute("src", "/observatory/")
                 if page.locator("iframe[src^='/games/']").count():

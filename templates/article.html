@@ -32,6 +32,9 @@
       fitExplorer()
     </script>
   {% endif %}
+  {% if post.path == 'outpost' %}
+    <script src="/static/outpost.js?v={{ build }}" defer></script>
+  {% endif %}
   {% if post.path == 'open-water-swimming' %}
     <script src="/static/hever.js?v={{ build }}" defer></script>
   {% endif %}
