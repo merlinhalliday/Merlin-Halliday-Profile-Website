@@ -18,11 +18,9 @@ I’m rather pleased with that. I’d like to be able to turn up on a quiet Tues
 
 ## Going underground
 
-The old outpost is in the top left of the map. You can still do the entire engineering drill up there. I used the way the jobs are grouped on Space Station 14’s Box Station to work out who ought to be next door to whom. I then gave the station generator a list of rooms it has to fit in, and a few rules about how to get from one to another.
+In the early plan at the top of this page I kept the old outpost in the top left corner. I used the way the jobs are grouped on Space Station 14’s Box Station to work out who ought to be next door to whom.
 
-I counted the squares you could actually get to, assuming you had the right keys. The old station had 1,770. The smallest of the 48 new layouts I tested had 8,437. That’s before you go down the mine.
-
-Follow the main concourse east to **68, 23** and take the lift to B1. Press **M** again when you get there.
+I’ve since [rebuilt the station and measured the walk to Containment on 1,024 different maps](/projects/outpost). Even the mine moves. Press **M** to find this shift’s B1 lift, take it down and press **M** again when you get there.
 
 [![Survey of the fossil galleries with the lift on the left, blue carbon seams and gold amber deposits](/static/amo-galleries.png)](/static/amo-galleries.png)
 

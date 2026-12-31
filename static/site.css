@@ -139,6 +139,21 @@ iframe.voyage,iframe.pipes{aspect-ratio:auto;height:calc(min(90vw,740px) * .6 + 
 
 
 /* Interactive algorithm walkthroughs */
+article:has(#outpost-routes) .cover{aspect-ratio:5/3}
+#outpost-eras,#outpost-routes{margin:28px 0;font:15px/1.5 var(--mono);background:#101525;border:1px solid var(--line)}
+#outpost-routes div,#outpost-routes section:not([hidden]){display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:10px 12px}
+#outpost-routes span,#outpost-routes output{margin-left:auto;color:var(--mint)}
+#outpost-routes section{border-bottom:1px solid var(--line)}
+#outpost-routes input{width:100%;margin:0;height:28px;accent-color:var(--mint);cursor:pointer}
+#outpost-eras div{display:flex;justify-content:space-between;align-items:center;margin:12px;color:var(--mint)}
+#outpost-eras button{min-width:48px;font-size:19px}
+#outpost-eras svg,#outpost-routes svg{display:block;width:100%}
+#outpost-routes image{opacity:.77}
+#outpost-routes path{fill:none;stroke:var(--mint);stroke-width:.63;stroke-linejoin:round}
+#outpost-routes .trail{stroke:white;stroke-width:.35;stroke-dasharray:.6 .5}
+#outpost-routes circle{fill:#ff9746;stroke:#151326;stroke-width:.35}
+#outpost-routes .officer{fill:white;stroke:#04523e}
+#outpost-eras figcaption,#outpost-routes figcaption{margin:12px;color:var(--dim);font:inherit}
 figure[data-flow]{background:#101525;border:1px solid #46536e;padding:clamp(12px,3vw,24px);margin:32px 0}
 figcaption{font:34px/1 Jersey,monospace;color:white;margin-bottom:22px}
 .flow-body{display:grid;grid-template-columns:185px 1fr;align-items:center;gap:20px}
